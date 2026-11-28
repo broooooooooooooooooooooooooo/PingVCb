@@ -12,4 +12,6 @@ android/.gradle/
 release/*.swbn
 release/*.apk
 quest-twa/
+native-quest/build/
+native-quest/third_party/
 .DS_Store

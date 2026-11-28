@@ -568,11 +568,10 @@ renderer.setAnimationLoop(() => {
     physics.step(dt, input, remotePaddle, true);
 
     const head = input.getHeadPose();
-    network.sendPose(input.position, input.quaternion, input.velocity, head.pos);
 
-    if (now - lastHostBroadcast >= 16) {
+    if (now - lastHostBroadcast >= 22) {
       lastHostBroadcast = now;
-      network.sendHostState(physics);
+      network.sendHostState(physics, input.position, input.quaternion, head.pos);
     }
   } else if (gameMode === 'MP_GUEST') {
     remotePaddle.position.lerp(remotePaddle.targetPos, Math.min(1, dt * 22));
