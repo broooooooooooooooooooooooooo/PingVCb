@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070d1e" />
+  <title>PingVCb — Cross-Play Table Tennis (VR &amp; ChromeOS)</title>
+  <link rel="icon" type="image/png" href="./icons/icon-96.png" />
+  <link rel="manifest" href="./.well-known/manifest.webmanifest" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- TOP IN-GAME HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <img src="./icons/icon-96.png" alt="PingVCb" class="hud-logo" />
+      <div class="hud-score-card">
+        <div class="player-pill p1">
+          <span class="badge" id="p1-platform">CB</span>
+          <span class="name" id="p1-name">TÚ</span>
+          <span class="serve-dot" id="p1-serve"></span>
+          <span class="score" id="p1-score">0</span>
+        </div>
+        <div class="vs-sep">VS</div>
+        <div class="player-pill p2">
+          <span class="score" id="p2-score">0</span>
+          <span class="serve-dot" id="p2-serve"></span>
+          <span class="name" id="p2-name">IA PRO</span>
+          <span class="badge" id="p2-platform">AI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="stat-chip"><span id="stat-speed">0</span> km/h</div>
+      <div class="stat-chip">RALLY <span id="stat-rally">0</span></div>
+      <div class="stat-chip hidden" id="stat-ping-chip">PING <span id="stat-ping">--</span>ms</div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-vr-hud" class="icon-btn vr-btn hidden" title="Entrar en Modo VR (Meta Quest)">🥽 VR</button>
+      <button id="btn-camera" class="icon-btn" title="Cambiar Cámara (C)">🎥</button>
+      <button id="btn-sound" class="icon-btn" title="Sonido">🔊</button>
+      <button id="btn-menu" class="icon-btn" title="Menú">☰</button>
+    </div>
+  </header>
+
+  <!-- CENTER CALLOUT BANNER (POINT / SERVE / SMASH) -->
+  <div id="callout" class="callout hidden">
+    <div id="callout-title" class="callout-title">¡TU SAQUE!</div>
+    <div id="callout-sub" class="callout-sub">Haz clic, toca o pulsa ESPACIO para sacar</div>
+  </div>
+
+  <!-- TOUCH / QUICK ACTION CONTROLS (Auto-visible on touch or Chromebook) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <button id="btn-serve-action" class="action-pill primary">🏓 SACAR / SMASH</button>
+    <button id="btn-spin-action" class="action-pill">🌀 TOPSPIN</button>
+  </div>
+
+  <!-- MAIN MENU OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-card">
+      <div class="brand-header">
+        <img src="./icons/logo-full.png" alt="PingVCb Logo" class="brand-logo" />
+        <div class="brand-text">
+          <h1>Ping<span class="accent">VCb</span></h1>
+          <p class="subtitle">Cross-Play Table Tennis · ChromeOS &amp; Meta Quest VR</p>
+          <div class="platform-tag" id="detected-platform">Detectando plataforma...</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button id="btn-play-ai" class="menu-btn primary-glow">
+          <span class="btn-icon">🤖</span>
+          <span class="btn-body">
+            <strong>Jugar vs IA</strong>
+            <small>Práctica rápida · Fácil / Pro / Leyenda</small>
+          </span>
+        </button>
+
+        <button id="btn-host-mp" class="menu-btn cyan-glow">
+          <span class="btn-icon">🌐</span>
+          <span class="btn-body">
+            <strong>Crear Sala Cross-Play</strong>
+            <small>Juega Chromebook ↔ Meta Quest con código</small>
+          </span>
+        </button>
+
+        <button id="btn-join-mp" class="menu-btn crimson-glow">
+          <span class="btn-icon">🔗</span>
+          <span class="btn-body">
+            <strong>Unirse a Sala</strong>
+            <small>Introduce el código de 4 caracteres</small>
+          </span>
+        </button>
+
+        <button id="btn-enter-vr" class="menu-btn vr-glow hidden">
+          <span class="btn-icon">🥽</span>
+          <span class="btn-body">
+            <strong>Entrar en Realidad Virtual</strong>
+            <small>Meta Quest 3 / 3S / 2 / Pro · 6DoF + Háptica</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="difficulty-row">
+        <span>Nivel IA:</span>
+        <div class="segmented" id="ai-diff-group">
+          <button data-diff="easy">Fácil</button>
+          <button data-diff="pro" class="active">Pro</button>
+          <button data-diff="legend">Leyenda</button>
+        </div>
+      </div>
+
+      <div class="controls-guide">
+        <div><strong>🖱️ Ratón / Teclado:</strong> Mueve la pala · Clic / <code>Espacio</code> Sacar/Smash · <code>WASD</code>/Flechas · <code>Q/E</code> Efecto · <code>C</code> Cámara</div>
+        <div><strong>👆 Táctil (Chromebook):</strong> Arrastra para mover · Desliza rápido para Smash</div>
+        <div><strong>🥽 Meta Quest VR:</strong> Pala en mano dominante · Gatillo para sacar · Botón B/Y cambia mano · Joystick ajusta mesa</div>
+      </div>
+
+      <div class="footer-meta">
+        <span>v1.0.0</span>
+        <span>·</span>
+        <span>IWA (.swbn) &amp; Quest (.apk)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTIPLAYER MODAL (HOST / JOIN WITH VR-FRIENDLY KEYPAD) -->
+  <div id="mp-modal" class="overlay hidden">
+    <div class="menu-card mp-card">
+      <div class="modal-header">
+        <h2 id="mp-title">Multijugador Cross-Play</h2>
+        <button id="btn-mp-close" class="icon-btn">✕</button>
+      </div>
+
+      <!-- HOST VIEW -->
+      <div id="mp-host-view" class="mp-section hidden">
+        <p class="mp-desc">Comparte este código con tu amigo (en Chromebook o Meta Quest):</p>
+        <div class="room-code-box" id="room-code-display">----</div>
+        <div class="mp-status" id="mp-host-status">Conectando al servidor de salas...</div>
+        <div class="mp-actions">
+          <button id="btn-copy-code" class="action-pill">📋 Copiar Código</button>
+          <button id="btn-cancel-host" class="action-pill danger">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- JOIN VIEW -->
+      <div id="mp-join-view" class="mp-section hidden">
+        <p class="mp-desc">Introduce el código de 4 caracteres de la sala:</p>
+        <input id="room-code-input" class="code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+        <!-- Big Touch / VR Keypad -->
+        <div class="keypad" id="vr-keypad"></div>
+        <div class="mp-status" id="mp-join-status">Listo para conectar</div>
+        <div class="mp-actions">
+          <button id="btn-connect-room" class="action-pill primary">🚀 Conectar y Jugar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH OVER MODAL -->
+  <div id="gameover-modal" class="overlay hidden">
+    <div class="menu-card gameover-card">
+      <div class="trophy" id="gameover-icon">🏆</div>
+      <h2 id="gameover-title">¡VICTORIA!</h2>
+      <p class="gameover-score" id="gameover-score">11 - 7</p>
+      <div class="mp-actions">
+        <button id="btn-rematch" class="action-pill primary">🔄 Revancha</button>
+        <button id="btn-back-menu" class="action-pill">🏠 Menú Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
