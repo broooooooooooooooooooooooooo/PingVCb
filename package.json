@@ -1,14 +1,14 @@
 {
   "name": "pingvcb",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PingVCb — Cross-Play 3D Table Tennis for Chrome/ChromeOS (.swbn IWA) & Meta Quest 3/3S/2/Pro (.apk WebXR)",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "build:swbn": "vite build && node scripts/build-swbn.mjs",
-    "build:apk": "vite build && bash scripts/build-apk.sh",
-    "build:all": "npm run build:swbn && bash scripts/build-apk.sh",
+    "build:apk": "node scripts/build-quest-horizon-apk.mjs",
+    "build:all": "npm run build:swbn && npm run build:apk",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,6 +16,7 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@meta-quest/bubblewrap-core": "^1.24.1",
     "mime-types": "^2.1.35",
     "vite": "^6.0.3",
     "wbn": "^0.0.10",

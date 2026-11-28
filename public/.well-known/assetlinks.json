@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pingvcb.quest",
+      "sha256_cert_fingerprints": [
+        "90:AA:00:78:DF:EF:66:21:B6:6F:AC:0E:46:A1:39:21:45:DE:4D:94:4E:1C:14:10:14:C1:27:C4:CC:B8:F3:50"
+      ]
+    }
+  }
+]

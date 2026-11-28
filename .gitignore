@@ -11,4 +11,5 @@ android/.gradle/
 *.jks
 release/*.swbn
 release/*.apk
+quest-twa/
 .DS_Store

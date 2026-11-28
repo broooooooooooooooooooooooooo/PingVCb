@@ -42,6 +42,7 @@ console.log(`Building Signed Web Bundle (.swbn) for ${baseURL} (v${VERSION})...`
 function walk(dir, rel = '') {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!rel && entry.name === 'downloads') continue;
     const full = path.join(dir, entry.name);
     const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
