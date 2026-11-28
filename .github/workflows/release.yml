@@ -1,0 +1,42 @@
+name: Publish PingVCb GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Publish GitHub Release with .swbn, .apk and update_manifest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            public/downloads/pingvcb.swbn \
+            public/downloads/pingvcb-quest.apk \
+            update_manifest.json \
+            --title "PingVCb ${TAG} — ChromeOS (.swbn) & Meta Quest VR (.apk)" \
+            --notes-file - <<'EOF'
+          ## 🏓 PingVCb — Lanzamiento Oficial
+
+          Juego de **Ping Pong 3D con Multijugador Cross-Play** entre **Chrome / ChromeOS** (`.swbn` Isolated Web App) y **Meta Quest 3 / 3S / 2 / Pro** (`.apk` WebXR).
+
+          ### 📦 Archivos incluidos
+          - **`pingvcb.swbn`** — Signed Web Bundle (IWA) para Chrome / ChromeOS (`Web Bundle ID: c4gsubacdlglemwrhahfiq4hgci2faeohokrrszsdjh7yvbyu4kqaaic`)
+          - **`pingvcb-quest.apk`** — APK firmado para Meta Quest 3 / 3S / 2 / Pro (WebXR 6DoF + Háptica + Modo Offline vs IA)
+          - **`update_manifest.json`** — Manifiesto de actualización automática para Chrome / ChromeOS IWA
+
+          ### 🔄 URLs de Update Manifest (Chrome / ChromeOS)
+          - `https://broooooooooooooooooooooooooo.github.io/PingVCb/update_manifest.json`
+          - `https://raw.githubusercontent.com/broooooooooooooooooooooooooo/PingVCb/main/update_manifest.json`
+          EOF
